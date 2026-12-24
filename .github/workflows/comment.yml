@@ -1,0 +1,28 @@
+# A comment starts this without my approval, from main's version of the file. It checks who wrote the comment before the
+# step that stands for a privileged one, and puts no text of the event into a command.
+name: comment
+on:
+  issue_comment:
+    types: [created]
+permissions: {}
+jobs:
+  comment:
+    if: github.event.issue.pull_request
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check the commenter
+        id: who
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          WHO: ${{ github.event.comment.user.login }}
+        run: |
+          role="$(gh api "repos/$REPO/collaborators/$WHO/permission" --jq .permission || echo none)"
+          echo "permission of the commenter: $role"
+          case "$role" in admin|write) echo "allowed=true" ;; *) echo "allowed=false" ;; esac >> "$GITHUB_OUTPUT"
+      - name: Stand-in for a privileged step
+        if: steps.who.outputs.allowed == 'true'
+        run: echo "privileged step ran"

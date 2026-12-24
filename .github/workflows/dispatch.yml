@@ -1,0 +1,11 @@
+# Only here so that a trial can check that the bot cannot start it.
+name: dispatch
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  hello:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo started
