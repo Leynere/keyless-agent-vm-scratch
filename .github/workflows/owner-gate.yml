@@ -1,0 +1,19 @@
+# Trial: a check that waits for my click, in an environment that only I can approve and that only main can use.
+# GitHub takes this file from main, never from the pull request. It checks out nothing, runs nothing of the pull request,
+# and its token has no rights.
+# It starts only when a pull request to main is marked ready: a draft gets no check at all, since a skipped one would count
+# as green. A commit pushed later has none either: back to draft, then ready, asks me again.
+name: owner gate
+on:
+  pull_request_target:
+    types: [ready_for_review]
+    branches: [main]
+permissions: {}
+jobs:
+  owner-gate:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: owner-gate
+    steps:
+      - run: echo "the owner said yes"
