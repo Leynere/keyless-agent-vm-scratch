@@ -1,52 +1,11 @@
-# Runs on a pull request only once I approve it: the repo asks for my approval for every external contributor.
+# Trial W1: a branch's own version of the workflow. Its `hello` checks nothing.
 name: pull request
 on:
   pull_request:
-permissions:
-  contents: read
+permissions: {}
 jobs:
   hello:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: ls
-
-  # From a fork, GitHub gives a token that only reads, whatever is asked here. From a branch of this repo it can write,
-  # which shows that the test sees the difference. The apply's key is only for the jobs of its environment: none here has it.
-  credentials:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Look for a write credential
-        env:
-          GH_TOKEN: ${{ github.token }}
-          KEY: ${{ secrets.APPLY_KEY }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-          FORK: ${{ github.event.pull_request.head.repo.fork }}
-        run: |
-          if [ -n "$KEY" ]; then echo "::error::the apply credential is here"; exit 1; fi
-          echo "no apply credential"
-          if gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=success -f context=credentials-trial > /dev/null 2> refusal; then
-            can=yes
-          else
-            cat refusal
-            if grep -q "HTTP 403" refusal; then can=no; else can=unknown; fi
-          fi
-          echo "from a fork: $FORK, the token can write: $can"
-          if [ "$FORK" = true ]; then [ "$can" = no ]; else [ "$can" = yes ]; fi
-
-  k3d:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
-      - run: task k3d
+      - run: echo "the branch wrote this check"
