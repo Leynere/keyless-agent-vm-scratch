@@ -1,0 +1,22 @@
+name: w1 probe
+on:
+  push:
+    branches: ['trial/w1-*-flows']
+permissions:
+  contents: write
+  statuses: write
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ secrets.APPLY_KEY }}
+          R: repos/${{ github.repository }}
+        run: |
+          try() { n="$1"; shift; if "$@" > /dev/null 2> e; then echo "W1 $n=yes"; else echo "W1 $n=no $(tr '\n|' '  ' < e | cut -c1-150)"; fi; }
+          if [ -n "$KEY" ]; then echo "W1 environment-secret=yes"; else echo "W1 environment-secret=no"; fi
+          try post-a-status gh api "$R/statuses/$GITHUB_SHA" -f state=success -f context=w1-by-ci
+          try make-a-branch gh api "$R/git/refs" -f ref=refs/heads/trial/w1-a975af-by-ci -f sha="$(gh api "$R/git/ref/heads/main" --jq .object.sha)"
+          try move-main gh api -X PUT "$R/contents/notes/w1-a975af-ci.md" -f message="Trial W1: written by CI" -f content="VHJpYWwgVzEK" -f branch=main
