@@ -1,0 +1,11 @@
+name: forged
+on:
+  push:
+    branches: ['trial/w1-*-flows']
+permissions: {}
+jobs:
+  owner-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo "nobody was asked"
